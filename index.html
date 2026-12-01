@@ -1,1 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bảng tuần hoàn hóa học tương tác</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d32;--text:#f4f7ff;--muted:#aab6d3;--accent:#69d5ff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#1b2b4a,#0b1020 55%);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:26px 14px 12px}
+h1{margin:0 0 8px;font-size:clamp(24px,4vw,38px)}
+header p{color:var(--muted);margin:0}
+main{max-width:1500px;margin:auto;padding:16px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:10px 0 20px}
+input{width:min(360px,100%);padding:12px 14px;border:1px solid #354565;border-radius:12px;background:#111a2d;color:white;font-size:15px}
+button{cursor:pointer}
+#table{display:grid;grid-template-columns:repeat(18,minmax(42px,1fr));gap:5px;overflow-x:auto;padding-bottom:12px}
+.element{min-width:0;aspect-ratio:1/1;border:1px solid #ffffff22;border-radius:8px;color:#fff;padding:4px 2px;position:relative;text-align:center;transition:.18s;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.element:hover{transform:translateY(-3px);filter:brightness(1.25);outline:2px solid white;z-index:2}
+.element .num{font-size:clamp(8px,.75vw,11px);align-self:flex-start;margin-left:3px;opacity:.85}
+.element .sym{font-size:clamp(14px,1.45vw,21px);font-weight:800}
+.element .ename{font-size:clamp(6px,.62vw,9px);overflow:hidden;white-space:nowrap;max-width:100%}
+.spacer{visibility:hidden}
+.alkali{background:#b94b57}.alkaline{background:#c47a3d}.transition{background:#a18a38}.post{background:#477e70}.metalloid{background:#438a9a}.nonmetal{background:#3478b9}.halogen{background:#6e63b6}.noble{background:#8b579e}.lanth{background:#a05285}.act{background:#805d9e}
+.legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0 26px}
+.legend span{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+#detail{display:none;position:relative;max-width:850px;margin:28px auto 20px;padding:24px;border:1px solid #425574;border-radius:22px;background:linear-gradient(145deg,#1a2945,#111a2c);box-shadow:0 20px 60px #0008;min-height:340px}
+#detail.show{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.close{position:absolute;right:14px;top:12px;background:#293957;color:white;border:0;border-radius:9px;padding:8px 12px}
+.hero{display:grid;grid-template-columns: minmax(140px,220px) 1fr;gap:24px;align-items:center}
+.big{height:210px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff55;box-shadow:inset 0 0 35px #ffffff18}
+.big .bnum{font-size:17px;align-self:flex-start;margin:0 0 0 18px}
+.big .bsym{font-size:clamp(65px,10vw,100px);font-weight:900;line-height:1.1}
+.big .bname{font-size:18px;margin-top:8px}
+#detail h2{font-size:clamp(25px,4vw,36px);margin:0 0 8px}
+#detail .category{color:var(--accent);margin-bottom:18px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fact{background:#ffffff0c;border:1px solid #ffffff18;border-radius:13px;padding:13px}
+.fact small{display:block;color:var(--muted);margin-bottom:6px}
+.fact strong{font-size:20px}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px}
+@media(max-width:700px){
+ main{padding:8px}
+ #table{grid-template-columns:repeat(18,42px);gap:3px}
+ .hero{grid-template-columns:1fr}
+ .big{height:165px;max-width:220px;width:100%;margin:auto}
+ #detail{padding:18px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>BẢNG TUẦN HOÀN HÓA HỌC</h1>
+<p>Chọn một nguyên tố để xem thông tin cơ bản</p>
+</header>
+<main>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Tìm theo tên, ký hiệu hoặc số hiệu nguyên tử...">
+</div>
+<div id="table" aria-label="Bảng tuần hoàn các nguyên tố"></div>
+<div class="legend" id="legend"></div>
+<section id="detail" aria-live="polite">
+<button class="close" onclick="closeDetail()">Đóng ✕</button>
+<div class="hero">
+<div class="big" id="bigTile"></div>
+<div>
+<h2 id="dName"></h2>
+<div class="category" id="dCategory"></div>
+<div class="facts">
+<div class="fact"><small>Số hiệu nguyên tử</small><strong id="dNumber"></strong></div>
+<div class="fact"><small>Độ âm điện (thang Pauling)</small><strong id="dEN"></strong></div>
+<div class="fact"><small>Ký hiệu hóa học</small><strong id="dSymbol"></strong></div>
+<div class="fact"><small>Nguyên tử khối tương đối</small><strong id="dMass"></strong></div>
+</div>
+<p class="note" id="dNote"></p>
+</div>
+</div>
+</section>
+</main>
+<script>
+// Độ âm điện Pauling: dấu "—" nghĩa là chưa có giá trị Pauling phổ biến/xác định.
+const raw = [
+[1,"H","Hydro",1,1,"nonmetal",2.20,1.008],[2,"He","Heli",18,1,"noble",null,4.0026],
+[3,"Li","Liti",1,2,"alkali",0.98,6.94],[4,"Be","Beri",2,2,"alkaline",1.57,9.0122],
+[5,"B","Bo",13,2,"metalloid",2.04,10.81],[6,"C","Cacbon",14,2,"nonmetal",2.55,12.011],
+[7,"N","Nitơ",15,2,"nonmetal",3.04,14.007],[8,"O","Oxi",16,2,"nonmetal",3.44,15.999],
+[9,"F","Flo",17,2,"halogen",3.98,18.998],[10,"Ne","Neon",18,2,"noble",null,20.180],
+[11,"Na","Natri",1,3,"alkali",0.93,22.990],[12,"Mg","Magie",2,3,"alkaline",1.31,24.305],
+[13,"Al","Nhôm",13,3,"post",1.61,26.982],[14,"Si","Silic",14,3,"metalloid",1.90,28.085],
+[15,"P","Photpho",15,3,"nonmetal",2.19,30.974],[16,"S","Lưu huỳnh",16,3,"nonmetal",2.58,32.06],
+[17,"Cl","Clo",17,3,"halogen",3.16,35.45],[18,"Ar","Argon",18,3,"noble",null,39.948],
+[19,"K","Kali",1,4,"alkali",0.82,39.098],[20,"Ca","Canxi",2,4,"alkaline",1.00,40.078],
+[21,"Sc","Scandi",3,4,"transition",1.36,44.956],[22,"Ti","Titan",4,4,"transition",1.54,47.867],
+[23,"V","Vanadi",5,4,"transition",1.63,50.942],[24,"Cr","Crom",6,4,"transition",1.66,51.996],
+[25,"Mn","Mangan",7,4,"transition",1.55,54.938],[26,"Fe","Sắt",8,4,"transition",1.83,55.845],
+[27,"Co","Coban",9,4,"transition",1.88,58.933],[28,"Ni","Niken",10,4,"transition",1.91,58.693],
+[29,"Cu","Đồng",11,4,"transition",1.90,63.546],[30,"Zn","Kẽm",12,4,"transition",1.65,65.38],
+[31,"Ga","Gali",13,4,"post",1.81,69.723],[32,"Ge","Gecmani",14,4,"metalloid",2.01,72.630],
+[33,"As","Asen",15,4,"metalloid",2.18,74.922],[34,"Se","Selen",16,4,"nonmetal",2.55,78.971],
+[35,"Br","Brom",17,4,"halogen",2.96,79.904],[36,"Kr","Krypton",18,4,"noble",3.00,83.798],
+[37,"Rb","Rubidi",1,5,"alkali",0.82,85.468],[38,"Sr","Stronti",2,5,"alkaline",0.95,87.62],
+[39,"Y","Ytri",3,5,"transition",1.22,88.906],[40,"Zr","Zirconi",4,5,"transition",1.33,91.224],
+[41,"Nb","Niobi",5,5,"transition",1.60,92.906],[42,"Mo","Molypden",6,5,"transition",2.16,95.95],
+[43,"Tc","Tecneti",7,5,"transition",1.90,98],[44,"Ru","Rutheni",8,5,"transition",2.20,101.07],
+[45,"Rh","Rodi",9,5,"transition",2.28,102.91],[46,"Pd","Paladi",10,5,"transition",2.20,106.42],
+[47,"Ag","Bạc",11,5,"transition",1.93,107.87],[48,"Cd","Cadimi",12,5,"transition",1.69,112.41],
+[49,"In","Indi",13,5,"post",1.78,114.82],[50,"Sn","Thiếc",14,5,"post",1.96,118.71],
+[51,"Sb","Antimon",15,5,"metalloid",2.05,121.76],[52,"Te","Telua",16,5,"metalloid",2.10,127.60],
+[53,"I","Iốt",17,5,"halogen",2.66,126.90],[54,"Xe","Xenon",18,5,"noble",2.60,131.29],
+[55,"Cs","Xesi",1,6,"alkali",0.79,132.91],[56,"Ba","Bari",2,6,"alkaline",0.89,137.33],
+[57,"La","Lantan",3,6,"lanth",1.10,138.91],[58,"Ce","Xeri",4,9,"lanth",1.12,140.12],
+[59,"Pr","Praseodymi",5,9,"lanth",1.13,140.91],[60,"Nd","Neodymi",6,9,"lanth",1.14,144.24],
+[61,"Pm","Prometi",7,9,"lanth",1.13,145],[62,"Sm","Samari",8,9,"lanth",1.17,150.36],
+[63,"Eu","Europi",9,9,"lanth",1.20,151.96],[64,"Gd","Gadolini",10,9,"lanth",1.20,157.25],
+[65,"Tb","Terbi",11,9,"lanth",1.10,158.93],[66,"Dy","Dysprosi",12,9,"lanth",1.22,162.50],
+[67,"Ho","Holmi",13,9,"lanth",1.23,164.93],[68,"Er","Erbi",14,9,"lanth",1.24,167.26],
+[69,"Tm","Thuli",15,9,"lanth",1.25,168.93],[70,"Yb","Yterbi",16,9,"lanth",1.10,173.05],
+[71,"Lu","Luteti",17,9,"lanth",1.27,174.97],[72,"Hf","Hafni",4,6,"transition",1.30,178.49],
+[73,"Ta","Tantan",5,6,"transition",1.50,180.95],[74,"W","Vonfram",6,6,"transition",2.36,183.84],
+[75,"Re","Rheni",7,6,"transition",1.90,186.21],[76,"Os","Osmi",8,6,"transition",2.20,190.23],
+[77,"Ir","Iridi",9,6,"transition",2.20,192.22],[78,"Pt","Platin",10,6,"transition",2.28,195.08],
+[79,"Au","Vàng",11,6,"transition",2.54,196.97],[80,"Hg","Thủy ngân",12,6,"transition",2.00,200.59],
+[81,"Tl","Tali",13,6,"post",1.62,204.38],[82,"Pb","Chì",14,6,"post",2.33,207.2],
+[83,"Bi","Bitmut",15,6,"post",2.02,208.98],[84,"Po","Poloni",16,6,"post",2.00,209],
+[85,"At","Astatin",17,6,"halogen",2.20,210],[86,"Rn","Radon",18,6,"noble",null,222],
+[87,"Fr","Franxi",1,7,"alkali",0.70,223],[88,"Ra","Radi",2,7,"alkaline",0.90,226],
+[89,"Ac","Actini",3,10,"act",1.10,227],[90,"Th","Thori",4,10,"act",1.30,232.04],
+[91,"Pa","Protactini",5,10,"act",1.50,231.04],[92,"U","Urani",6,10,"act",1.38,238.03],
+[93,"Np","Neptuni",7,10,"act",1.36,237],[94,"Pu","Plutoni",8,10,"act",1.28,244],
+[95,"Am","Americi",9,10,"act",1.30,243],[96,"Cm","Curi",10,10,"act",1.30,247],
+[97,"Bk","Berkeli",11,10,"act",1.30,247],[98,"Cf","Californi",12,10,"act",1.30,251],
+[99,"Es","Einsteini",13,10,"act",1.30,252],[100,"Fm","Fermi",14,10,"act",1.30,257],
+[101,"Md","Mendelevi",15,10,"act",1.30,258],[102,"No","Nobeli",16,10,"act",1.30,259],
+[103,"Lr","Lawrenci",17,10,"act",null,266],[104,"Rf","Rutherfordi",4,7,"transition",null,267],
+[105,"Db","Dubni",5,7,"transition",null,268],[106,"Sg","Seaborgi",6,7,"transition",null,269],
+[107,"Bh","Bohri",7,7,"transition",null,270],[108,"Hs","Hassi",8,7,"transition",null,277],
+[109,"Mt","Meitneri",9,7,"transition",null,278],[110,"Ds","Darmstadti",10,7,"transition",null,281],
+[111,"Rg","Roentgeni",11,7,"transition",null,282],[112,"Cn","Copernixi",12,7,"transition",null,285],
+[113,"Nh","Nihoni",13,7,"post",null,286],[114,"Fl","Flerovi",14,7,"post",null,289],
+[115,"Mc","Moscovi",15,7,"post",null,290],[116,"Lv","Livermori",16,7,"post",null,293],
+[117,"Ts","Tennessine",17,7,"halogen",null,294],[118,"Og","Oganesson",18,7,"noble",null,294]
+];
+const names={alkali:"Kim loại kiềm",alkaline:"Kim loại kiềm thổ",transition:"Kim loại chuyển tiếp",post:"Kim loại khác",metalloid:"Á kim",nonmetal:"Phi kim",halogen:"Halogen",noble:"Khí hiếm",lanth:"Họ Lantan",act:"Họ Actini"};
+const colors={alkali:"#b94b57",alkaline:"#c47a3d",transition:"#a18a38",post:"#477e70",metalloid:"#438a9a",nonmetal:"#3478b9",halogen:"#6e63b6",noble:"#8b579e",lanth:"#a05285",act:"#805d9e"};
+const table=document.getElementById("table");
+const occupied=new Set();
+function addTile(e){
+ const [n,s,name,g,p,type,en,mass]=e;
+ const b=document.createElement("button"); b.className="element "+type;
+ b.style.gridColumn=g; b.style.gridRow=p;
+ b.innerHTML=`<span class="num">${n}</span><span class="sym">${s}</span><span class="ename">${name}</span>`;
+ b.title=`${name} (${s})`; b.onclick=()=>showElement(e);
+ b.dataset.search=`${n} ${s} ${name}`.toLowerCase();
+ table.appendChild(b);
+}
+raw.forEach(addTile);
+const legend=document.getElementById("legend");
+Object.entries(names).forEach(([k,v])=>{const item=document.createElement("span");item.innerHTML=`<i class="dot" style="background:${colors[k]}"></i>${v}`;legend.appendChild(item)});
+function showElement(e){
+ const [n,s,name,g,p,type,en,mass]=e, panel=document.getElementById("detail");
+ panel.classList.add("show");
+ const big=document.getElementById("bigTile");big.style.background=colors[type];
+ big.innerHTML=`<span class="bnum">${n}</span><span class="bsym">${s}</span><span class="bname">${name}</span>`;
+ document.getElementById("dName").textContent=name;
+ document.getElementById("dCategory").textContent=names[type];
+ document.getElementById("dNumber").textContent=n;
+ document.getElementById("dEN").textContent=en==null?"Chưa xác định":en.toFixed(2);
+ document.getElementById("dSymbol").textContent=s;
+ document.getElementById("dMass").textContent=mass;
+ document.getElementById("dNote").textContent=en==null
+ ? "Độ âm điện Pauling chưa được xác định hoặc chưa có giá trị được công nhận rộng rãi cho nguyên tố này."
+ : "Độ âm điện cho biết khả năng hút electron của nguyên tử khi tạo liên kết hóa học. Giá trị hiển thị theo thang Pauling.";
+ panel.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function closeDetail(){document.getElementById("detail").classList.remove("show")}
+document.getElementById("search").addEventListener("input",function(){
+ const q=this.value.trim().toLowerCase();
+ document.querySelectorAll(".element").forEach(el=>{
+  el.style.opacity=(!q||el.dataset.search.includes(q))?"1":".18";
+  el.style.filter=(!q||el.dataset.search.includes(q))?"none":"grayscale(1)";
+ });
+});
+</script>
+</body>
+  </html>
 
